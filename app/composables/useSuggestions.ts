@@ -7,6 +7,7 @@ import type {
   CalendarEntry,
   ChangeAction,
   ChangeEntityType,
+  ChangeField,
   ChangeLogEntry,
   Meeting,
   Person,
@@ -17,6 +18,13 @@ import type {
   Suggestion,
   Todo
 } from '~/types'
+import {
+  calendarEntryKindLabels,
+  personLinkTypeLabels,
+  personNoteCategoryLabels,
+  relationshipTypeLabels
+} from '~/constants/labels'
+import { formatDate } from '~/utils/date'
 import { createId } from '~/utils/id'
 import { useDiaryStore } from '~/composables/useDiaryStore'
 
@@ -26,6 +34,8 @@ interface AppliedChange {
   entityId: string
   scope: Scope
   action: ChangeAction
+  /** Field-level details (created values, or before -> after for updates). */
+  changes: ChangeField[]
 }
 
 export function useSuggestions() {
@@ -59,7 +69,17 @@ export function useSuggestions() {
           createdAt: now
         }
         await store.addPerson(person)
-        return { entityType: 'person', entityId: person.id, scope: person.id, action: 'created' }
+        return {
+          entityType: 'person',
+          entityId: person.id,
+          scope: person.id,
+          action: 'created',
+          changes: [
+            { label: 'Name', after: person.name },
+            { label: 'Beziehung', after: relationshipTypeLabels[person.relationshipType] },
+            ...(person.summary ? [{ label: 'Zusammenfassung', after: person.summary }] : [])
+          ]
+        }
       }
       case 'meeting': {
         const meeting: Meeting = {
@@ -76,7 +96,12 @@ export function useSuggestions() {
           entityType: 'meeting',
           entityId: meeting.id,
           scope: meeting.personIds[0] ?? 'me',
-          action: 'created'
+          action: 'created',
+          changes: [
+            { label: 'Titel', after: meeting.title },
+            { label: 'Datum', after: formatDate(meeting.date) },
+            ...(meeting.summary ? [{ label: 'Zusammenfassung', after: meeting.summary }] : [])
+          ]
         }
       }
       case 'calendar': {
@@ -90,7 +115,18 @@ export function useSuggestions() {
           sourceDumpId: suggestion.sourceDumpId
         }
         await store.addCalendarEntry(entry)
-        return { entityType: 'calendar', entityId: entry.id, scope: entry.scope, action: 'created' }
+        return {
+          entityType: 'calendar',
+          entityId: entry.id,
+          scope: entry.scope,
+          action: 'created',
+          changes: [
+            { label: 'Titel', after: entry.title },
+            { label: 'Art', after: calendarEntryKindLabels[entry.kind] },
+            { label: 'Datum', after: formatDate(entry.date) },
+            ...(entry.notes ? [{ label: 'Notiz', after: entry.notes }] : [])
+          ]
+        }
       }
       case 'todo': {
         const todo: Todo = {
@@ -104,16 +140,38 @@ export function useSuggestions() {
           sourceDumpId: suggestion.sourceDumpId
         }
         await store.addTodo(todo)
-        return { entityType: 'todo', entityId: todo.id, scope: todo.scope, action: 'created' }
+        return {
+          entityType: 'todo',
+          entityId: todo.id,
+          scope: todo.scope,
+          action: 'created',
+          changes: [
+            { label: 'Aufgabe', after: todo.title },
+            ...(todo.dueDate ? [{ label: 'Fällig', after: formatDate(todo.dueDate) }] : []),
+            ...(todo.notes ? [{ label: 'Notiz', after: todo.notes }] : [])
+          ]
+        }
       }
       case 'summary_update': {
         const id = String(payload.id)
+        const previous = store.people.value.find(p => p.id === id)
         const patch: Partial<Person> = {}
-        if (typeof payload.summary === 'string') patch.summary = payload.summary
-        if (typeof payload.lastInteractionAt === 'string') patch.lastInteractionAt = payload.lastInteractionAt
+        const changes: ChangeField[] = []
+        if (typeof payload.summary === 'string') {
+          patch.summary = payload.summary
+          changes.push({ label: 'Zusammenfassung', before: previous?.summary || undefined, after: payload.summary })
+        }
+        if (typeof payload.lastInteractionAt === 'string') {
+          patch.lastInteractionAt = payload.lastInteractionAt
+          changes.push({
+            label: 'Letzter Kontakt',
+            before: previous?.lastInteractionAt ? formatDate(previous.lastInteractionAt) : undefined,
+            after: formatDate(payload.lastInteractionAt)
+          })
+        }
         if (Object.keys(patch).length) {
           await store.patchPerson(id, patch)
-          return { entityType: 'summary', entityId: id, scope: id, action: 'updated' }
+          return { entityType: 'summary', entityId: id, scope: id, action: 'updated', changes }
         }
         return null
       }
@@ -131,7 +189,13 @@ export function useSuggestions() {
             createdAt: now
           }
           await store.patchPerson(id, { notes: [...person.notes, note] })
-          return { entityType: 'note', entityId: note.id, scope: id, action: 'created' }
+          return {
+            entityType: 'note',
+            entityId: note.id,
+            scope: id,
+            action: 'created',
+            changes: [{ label: personNoteCategoryLabels[note.category], after: note.text }]
+          }
         }
         return null
       }
@@ -146,7 +210,16 @@ export function useSuggestions() {
             date: payload.date as string | undefined
           }
           await store.patchPerson(id, { attributes: [...person.attributes, attribute] })
-          return { entityType: 'attribute', entityId: attribute.id, scope: id, action: 'created' }
+          return {
+            entityType: 'attribute',
+            entityId: attribute.id,
+            scope: id,
+            action: 'created',
+            changes: [{
+              label: attribute.label || 'Detail',
+              after: `${attribute.value}${attribute.date ? ' (' + formatDate(attribute.date) + ')' : ''}`
+            }]
+          }
         }
         return null
       }
@@ -161,7 +234,17 @@ export function useSuggestions() {
             label: payload.label as string | undefined
           }
           await store.patchPerson(id, { links: [...person.links, link] })
-          return { entityType: 'link', entityId: link.id, scope: id, action: 'created' }
+          const target = store.people.value.find(p => p.id === link.targetPersonId)
+          return {
+            entityType: 'link',
+            entityId: link.id,
+            scope: id,
+            action: 'created',
+            changes: [{
+              label: 'Verknüpfung',
+              after: `${target?.name ?? link.label ?? 'Person'} · ${personLinkTypeLabels[link.type]}`
+            }]
+          }
         }
         return null
       }
@@ -183,6 +266,7 @@ export function useSuggestions() {
         action: applied.action,
         title: suggestion.title,
         reason: suggestion.rationale,
+        changes: applied.changes,
         sourceDumpId: suggestion.sourceDumpId,
         sourceSuggestionId: suggestion.id,
         createdAt: new Date().toISOString()

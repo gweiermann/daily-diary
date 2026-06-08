@@ -85,7 +85,8 @@ export const changeEntityTypeLabels: Record<ChangeEntityType, string> = {
 
 export const changeActionLabels: Record<ChangeAction, string> = {
   created: 'Hinzugefügt',
-  updated: 'Aktualisiert'
+  updated: 'Aktualisiert',
+  deleted: 'Entfernt'
 }
 
 export const closenessLabels: Record<number, string> = {
@@ -131,12 +132,14 @@ export const ui = {
   trace: {
     title: 'Herkunft',
     why: 'Warum',
+    what: 'Was sich geändert hat',
     transcription: 'Transkription',
     toTranscription: 'Zur Aufnahme',
     noReason: 'Kein Grund hinterlegt.',
     noTranscription: 'Keine Transkription verknüpft.',
     manual: 'Manuell hinzugefügt – keine Aufnahme verknüpft.',
-    sourceHint: 'Herkunft ansehen'
+    sourceHint: 'Herkunft ansehen',
+    empty: 'Leer'
   },
   history: {
     changesTitle: 'Änderungen',

@@ -198,7 +198,17 @@ export interface AgentResult {
   suggestions: Suggestion[]
 }
 
-export type ChangeAction = 'created' | 'updated'
+export type ChangeAction = 'created' | 'updated' | 'deleted'
+
+/**
+ * A single field-level change. For `created`/`deleted` only one side is set;
+ * for `updated` both `before` and `after` describe the transition.
+ */
+export interface ChangeField {
+  label: string
+  before?: string
+  after?: string
+}
 
 export type ChangeEntityType
   = | 'person'
@@ -227,6 +237,8 @@ export interface ChangeLogEntry {
   title: string
   /** Why the change was made (typically a suggestion's rationale). */
   reason?: string
+  /** Field-level details: created values, or before -> after for updates. */
+  changes?: ChangeField[]
   /** Link to the transcription (dump) that triggered the change. */
   sourceDumpId?: ID
   /** Originating suggestion, when the change came from the inbox. */

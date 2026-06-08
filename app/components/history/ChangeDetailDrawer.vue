@@ -82,6 +82,50 @@ const scopeName = computed(() => {
           </div>
         </div>
 
+        <div
+          v-if="selected.changes?.length"
+          class="flex flex-col gap-1.5"
+        >
+          <p class="text-xs font-medium uppercase tracking-wide text-muted">
+            {{ ui.trace.what }}
+          </p>
+          <div class="flex flex-col divide-y divide-default rounded-lg border border-default">
+            <div
+              v-for="(field, index) in selected.changes"
+              :key="index"
+              class="flex flex-col gap-1 p-3"
+            >
+              <p class="text-xs font-medium text-muted">
+                {{ field.label }}
+              </p>
+              <div class="flex flex-wrap items-center gap-1.5 text-sm">
+                <template v-if="field.before != null && field.after != null">
+                  <span class="text-muted line-through">{{ field.before || ui.trace.empty }}</span>
+                  <UIcon
+                    name="i-lucide-arrow-right"
+                    class="size-3.5 shrink-0 text-muted"
+                  />
+                  <span class="font-medium text-highlighted">{{ field.after || ui.trace.empty }}</span>
+                </template>
+                <template v-else-if="field.after != null">
+                  <UIcon
+                    name="i-lucide-plus"
+                    class="size-3.5 shrink-0 text-success"
+                  />
+                  <span class="text-default">{{ field.after || ui.trace.empty }}</span>
+                </template>
+                <template v-else>
+                  <UIcon
+                    name="i-lucide-minus"
+                    class="size-3.5 shrink-0 text-error"
+                  />
+                  <span class="text-muted line-through">{{ field.before || ui.trace.empty }}</span>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="flex flex-col gap-1.5">
           <p class="text-xs font-medium uppercase tracking-wide text-muted">
             {{ ui.trace.transcription }}

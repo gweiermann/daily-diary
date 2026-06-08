@@ -13,7 +13,7 @@ import type {
   Todo
 } from '~/types'
 import type { DiarySnapshot } from './types'
-import { isoDaysFromToday, isoTimestampDaysAgo } from '~/utils/date'
+import { formatDate, isoDaysFromToday, isoTimestampDaysAgo } from '~/utils/date'
 
 const PERSON_LENA = 'person_lena'
 const PERSON_MAX = 'person_max'
@@ -299,6 +299,11 @@ function changeLog(): ChangeLogEntry[] {
       action: 'created',
       title: 'Begegnung: Brunch mit Lena',
       reason: 'Du hast von einem schönen Brunch im Café Nord erzählt.',
+      changes: [
+        { label: 'Titel', after: 'Brunch mit Lena' },
+        { label: 'Datum', after: formatDate(isoDaysFromToday(-3)) },
+        { label: 'Zusammenfassung', after: 'Langer Brunch im Café Nord. Sie hat von ihrem Projektstress erzählt, war aber gut gelaunt.' }
+      ],
       sourceDumpId: DUMP_1,
       createdAt: isoTimestampDaysAgo(3)
     },
@@ -310,6 +315,13 @@ function changeLog(): ChangeLogEntry[] {
       action: 'updated',
       title: 'Zusammenfassung aktualisiert',
       reason: 'Lena ist wegen ihres Großprojekts gestresst, war aber gut gelaunt.',
+      changes: [
+        {
+          label: 'Zusammenfassung',
+          before: 'Beste Freundin seit dem Studium. Arbeitet als Architektin.',
+          after: 'Beste Freundin seit dem Studium. Arbeitet als Architektin, gerade viel Stress mit einem Großprojekt. Wir treffen uns meist zum Brunch am Wochenende.'
+        }
+      ],
       sourceDumpId: DUMP_1,
       createdAt: isoTimestampDaysAgo(3)
     },
@@ -321,6 +333,9 @@ function changeLog(): ChangeLogEntry[] {
       action: 'created',
       title: 'Geschenkidee festgehalten',
       reason: 'Ihr Geburtstag steht bald an – du wolltest ihr die Keramik-Tasse schenken.',
+      changes: [
+        { label: 'Geschenkidee', after: 'Wünscht sich die Keramik-Tasse aus dem Laden in der Kastanienallee.' }
+      ],
       sourceDumpId: DUMP_1,
       createdAt: isoTimestampDaysAgo(3)
     },
@@ -332,6 +347,10 @@ function changeLog(): ChangeLogEntry[] {
       action: 'created',
       title: 'Aufgabe: Geschenk für Lena besorgen',
       reason: 'Damit du das Geschenk rechtzeitig vor ihrem Geburtstag hast.',
+      changes: [
+        { label: 'Aufgabe', after: 'Geschenk für Lena besorgen' },
+        { label: 'Fällig', after: formatDate(isoDaysFromToday(4)) }
+      ],
       sourceDumpId: DUMP_1,
       createdAt: isoTimestampDaysAgo(3)
     },
@@ -344,6 +363,11 @@ function changeLog(): ChangeLogEntry[] {
       action: 'created',
       title: 'Begegnung: Mittagessen mit Max',
       reason: 'Du hast von einem kurzen Mittagessen mit Max berichtet.',
+      changes: [
+        { label: 'Titel', after: 'Mittagessen mit Max' },
+        { label: 'Datum', after: formatDate(isoDaysFromToday(-4)) },
+        { label: 'Zusammenfassung', after: 'Schnelles Mittagessen, Max hat ausgelegt. Über das anstehende Release gesprochen.' }
+      ],
       sourceDumpId: DUMP_2,
       createdAt: isoTimestampDaysAgo(4)
     },
@@ -355,6 +379,9 @@ function changeLog(): ChangeLogEntry[] {
       action: 'created',
       title: 'Offener Punkt festgehalten',
       reason: 'Max hat das Essen ausgelegt – du schuldest ihm noch das Geld.',
+      changes: [
+        { label: 'Offener Punkt', after: 'Hat mir 50€ fürs Mittagessen ausgelegt.' }
+      ],
       sourceDumpId: DUMP_2,
       createdAt: isoTimestampDaysAgo(4)
     },
@@ -366,6 +393,10 @@ function changeLog(): ChangeLogEntry[] {
       action: 'created',
       title: 'Aufgabe: Geld an Max zurückzahlen',
       reason: 'Du wolltest den offenen Betrag fürs Mittagessen ausgleichen.',
+      changes: [
+        { label: 'Aufgabe', after: 'Geld an Max zurückzahlen' },
+        { label: 'Fällig', after: formatDate(isoDaysFromToday(2)) }
+      ],
       sourceDumpId: DUMP_2,
       createdAt: isoTimestampDaysAgo(4)
     },
@@ -377,6 +408,11 @@ function changeLog(): ChangeLogEntry[] {
       action: 'created',
       title: 'Kalendereintrag: Gehaltsverhandlung von Max',
       reason: 'Max erzählte, dass er bald sein Gehalt neu verhandelt.',
+      changes: [
+        { label: 'Titel', after: 'Gehaltsverhandlung von Max' },
+        { label: 'Art', after: 'Meilenstein' },
+        { label: 'Datum', after: formatDate(isoDaysFromToday(14)) }
+      ],
       sourceDumpId: DUMP_2,
       createdAt: isoTimestampDaysAgo(4)
     }
