@@ -1,12 +1,16 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { CalendarEntry } from '~/types'
-import { calendarEntryKindLabels } from '~/constants/labels'
+import { calendarEntryKindLabels, ui } from '~/constants/labels'
 import { formatDate, formatRelativeDay } from '~/utils/date'
+import { useChangeLog } from '~/composables/useChangeLog'
 
-defineProps<{
+const props = defineProps<{
   entry: CalendarEntry
   personName?: string
 }>()
+
+const { forEntity, openForEntity } = useChangeLog()
 
 const kindIcon: Record<CalendarEntry['kind'], string> = {
   appointment: 'i-lucide-calendar-clock',
@@ -15,10 +19,22 @@ const kindIcon: Record<CalendarEntry['kind'], string> = {
   meetup: 'i-lucide-coffee',
   invitation: 'i-lucide-party-popper'
 }
+
+const traceable = computed(() => Boolean(forEntity('calendar', props.entry.id)))
+
+function onClick() {
+  if (traceable.value) openForEntity('calendar', props.entry.id)
+}
 </script>
 
 <template>
-  <div class="flex items-start gap-3 rounded-lg border border-default bg-default p-3">
+  <div
+    class="flex items-start gap-3 rounded-lg border border-default bg-default p-3"
+    :class="traceable ? 'cursor-pointer transition hover:bg-elevated' : ''"
+    :role="traceable ? 'button' : undefined"
+    :title="traceable ? ui.trace.sourceHint : undefined"
+    @click="onClick"
+  >
     <span class="flex size-10 shrink-0 flex-col items-center justify-center rounded-lg bg-elevated text-primary">
       <UIcon
         :name="kindIcon[entry.kind]"
@@ -53,13 +69,20 @@ const kindIcon: Record<CalendarEntry['kind'], string> = {
         </span>
       </div>
     </div>
-    <div class="shrink-0 text-right">
-      <p class="text-sm font-medium text-highlighted">
-        {{ formatRelativeDay(entry.date) }}
-      </p>
-      <p class="text-xs text-muted">
-        {{ formatDate(entry.date) }}
-      </p>
+    <div class="flex shrink-0 items-start gap-1.5">
+      <div class="text-right">
+        <p class="text-sm font-medium text-highlighted">
+          {{ formatRelativeDay(entry.date) }}
+        </p>
+        <p class="text-xs text-muted">
+          {{ formatDate(entry.date) }}
+        </p>
+      </div>
+      <UIcon
+        v-if="traceable"
+        name="i-lucide-history"
+        class="mt-0.5 size-4 text-muted"
+      />
     </div>
   </div>
 </template>

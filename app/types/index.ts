@@ -185,6 +185,8 @@ export interface ChatMessage {
   content: string
   /** Suggestions attached to an assistant message. */
   suggestionIds: ID[]
+  /** Dump (transcription) this message belongs to, linking a chat to a recording. */
+  dumpId?: ID
   createdAt: string
 }
 
@@ -194,6 +196,42 @@ export interface AgentResult {
   /** Optional follow-up questions the agent wants to ask. */
   questions: string[]
   suggestions: Suggestion[]
+}
+
+export type ChangeAction = 'created' | 'updated'
+
+export type ChangeEntityType
+  = | 'person'
+    | 'meeting'
+    | 'calendar'
+    | 'todo'
+    | 'note'
+    | 'attribute'
+    | 'link'
+    | 'summary'
+
+/**
+ * Provenance record: every change made to a person (or the self scope) is
+ * logged so it can be traced back to the decision (`reason`) and the
+ * transcription (`sourceDumpId`) that triggered it.
+ */
+export interface ChangeLogEntry {
+  id: ID
+  /** Person this change relates to, or `'me'` for the self scope. */
+  scope: Scope
+  entityType: ChangeEntityType
+  /** Id of the affected entity (note/meeting/todo/...; person id for `summary`). */
+  entityId: ID
+  action: ChangeAction
+  /** Short human-readable description of the change. */
+  title: string
+  /** Why the change was made (typically a suggestion's rationale). */
+  reason?: string
+  /** Link to the transcription (dump) that triggered the change. */
+  sourceDumpId?: ID
+  /** Originating suggestion, when the change came from the inbox. */
+  sourceSuggestionId?: ID
+  createdAt: string
 }
 
 /** A single item in the today/upcoming briefing. */

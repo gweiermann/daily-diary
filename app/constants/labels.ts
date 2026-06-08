@@ -4,6 +4,8 @@
 
 import type {
   CalendarEntryKind,
+  ChangeAction,
+  ChangeEntityType,
   PersonLinkType,
   PersonNoteCategory,
   Priority,
@@ -70,6 +72,22 @@ export const suggestionTypeLabels: Record<SuggestionType, string> = {
   link: 'Beziehung'
 }
 
+export const changeEntityTypeLabels: Record<ChangeEntityType, string> = {
+  person: 'Person',
+  meeting: 'Begegnung',
+  calendar: 'Kalendereintrag',
+  todo: 'Aufgabe',
+  note: 'Notiz',
+  attribute: 'Detail',
+  link: 'Beziehung',
+  summary: 'Zusammenfassung'
+}
+
+export const changeActionLabels: Record<ChangeAction, string> = {
+  created: 'Hinzugefügt',
+  updated: 'Aktualisiert'
+}
+
 export const closenessLabels: Record<number, string> = {
   1: 'Lose',
   2: 'Locker',
@@ -109,6 +127,35 @@ export const ui = {
     accepted: 'Übernommen',
     rejected: 'Verworfen',
     emptyInbox: 'Keine offenen Vorschläge'
+  },
+  trace: {
+    title: 'Herkunft',
+    why: 'Warum',
+    transcription: 'Transkription',
+    toTranscription: 'Zur Aufnahme',
+    noReason: 'Kein Grund hinterlegt.',
+    noTranscription: 'Keine Transkription verknüpft.',
+    manual: 'Manuell hinzugefügt – keine Aufnahme verknüpft.',
+    sourceHint: 'Herkunft ansehen'
+  },
+  history: {
+    changesTitle: 'Änderungen',
+    changesSubtitle: 'Was zuletzt aus deinen Aufnahmen entstanden ist',
+    recordingsTitle: 'Aufnahmen',
+    recentChanges: 'Letzte Änderungen',
+    noChanges: 'Noch keine Änderungen protokolliert.',
+    allChangesSubtitle: 'Alle protokollierten Änderungen',
+    changesForPerson: 'Alle Änderungen zu'
+  },
+  transcription: {
+    title: 'Aufnahme',
+    back: 'Verlauf',
+    transcript: 'Transkript',
+    conversation: 'Gespräch mit dem Agenten',
+    noConversation: 'Für diese Aufnahme ist kein Gespräch gespeichert.',
+    resulting: 'Daraus entstanden',
+    noResulting: 'Aus dieser Aufnahme sind keine Änderungen entstanden.',
+    notFound: 'Aufnahme nicht gefunden'
   },
   common: {
     save: 'Speichern',

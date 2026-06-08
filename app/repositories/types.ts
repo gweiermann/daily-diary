@@ -4,6 +4,8 @@
 
 import type {
   CalendarEntry,
+  ChangeLogEntry,
+  ChatMessage,
   Dump,
   Meeting,
   Person,
@@ -19,6 +21,8 @@ export interface DiarySnapshot {
   todos: Todo[]
   dumps: Dump[]
   suggestions: Suggestion[]
+  changeLog: ChangeLogEntry[]
+  messages: ChatMessage[]
 }
 
 export interface DiaryRepository {
@@ -41,4 +45,8 @@ export interface DiaryRepository {
 
   createSuggestion(suggestion: Suggestion): Promise<Suggestion>
   updateSuggestion(id: string, patch: Partial<Suggestion>): Promise<Suggestion>
+
+  createChangeLogEntry(entry: ChangeLogEntry): Promise<ChangeLogEntry>
+
+  createChatMessage(message: ChatMessage): Promise<ChatMessage>
 }

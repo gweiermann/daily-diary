@@ -7,6 +7,8 @@
 import { computed, ref } from 'vue'
 import type {
   CalendarEntry,
+  ChangeLogEntry,
+  ChatMessage,
   Dump,
   Meeting,
   Person,
@@ -21,6 +23,8 @@ const calendar = ref<CalendarEntry[]>([])
 const todos = ref<Todo[]>([])
 const dumps = ref<Dump[]>([])
 const suggestions = ref<Suggestion[]>([])
+const changeLog = ref<ChangeLogEntry[]>([])
+const messages = ref<ChatMessage[]>([])
 
 const isLoading = ref(false)
 const isReady = ref(false)
@@ -38,6 +42,8 @@ export function useDiaryStore() {
     todos.value = snapshot.todos
     dumps.value = snapshot.dumps
     suggestions.value = snapshot.suggestions
+    changeLog.value = snapshot.changeLog
+    messages.value = snapshot.messages
     isLoading.value = false
     isReady.value = true
   }
@@ -112,6 +118,18 @@ export function useDiaryStore() {
     return updated
   }
 
+  async function addChangeLogEntry(entry: ChangeLogEntry) {
+    const created = await repo.createChangeLogEntry(entry)
+    changeLog.value.unshift(created)
+    return created
+  }
+
+  async function addChatMessage(message: ChatMessage) {
+    const created = await repo.createChatMessage(message)
+    messages.value.push(created)
+    return created
+  }
+
   return {
     // state
     people,
@@ -120,6 +138,8 @@ export function useDiaryStore() {
     todos,
     dumps,
     suggestions,
+    changeLog,
+    messages,
     isLoading,
     isReady,
     pendingSuggestionCount: computed(
@@ -137,6 +157,8 @@ export function useDiaryStore() {
     addDump,
     patchDump,
     addSuggestion,
-    patchSuggestion
+    patchSuggestion,
+    addChangeLogEntry,
+    addChatMessage
   }
 }

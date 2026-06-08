@@ -5,6 +5,8 @@
 
 import type {
   CalendarEntry,
+  ChangeLogEntry,
+  ChatMessage,
   Dump,
   Meeting,
   Person,
@@ -89,5 +91,15 @@ export class InMemoryRepository implements DiaryRepository {
     if (!suggestion) throw new Error(`Suggestion ${id} not found`)
     Object.assign(suggestion, patch)
     return delay(suggestion)
+  }
+
+  createChangeLogEntry(entry: ChangeLogEntry): Promise<ChangeLogEntry> {
+    this.snapshot.changeLog.push(entry)
+    return delay(entry)
+  }
+
+  createChatMessage(message: ChatMessage): Promise<ChatMessage> {
+    this.snapshot.messages.push(message)
+    return delay(message)
   }
 }

@@ -5,16 +5,28 @@
 import { computed } from 'vue'
 import type {
   CalendarEntry,
+  ChangeAction,
+  ChangeEntityType,
+  ChangeLogEntry,
   Meeting,
   Person,
   PersonAttribute,
   PersonLink,
   PersonNote,
+  Scope,
   Suggestion,
   Todo
 } from '~/types'
 import { createId } from '~/utils/id'
 import { useDiaryStore } from '~/composables/useDiaryStore'
+
+/** What `applyPayload` materialised, used to write a traceable change log entry. */
+interface AppliedChange {
+  entityType: ChangeEntityType
+  entityId: string
+  scope: Scope
+  action: ChangeAction
+}
 
 export function useSuggestions() {
   const store = useDiaryStore()
@@ -26,7 +38,7 @@ export function useSuggestions() {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   )
 
-  async function applyPayload(suggestion: Suggestion) {
+  async function applyPayload(suggestion: Suggestion): Promise<AppliedChange | null> {
     const payload = suggestion.payload as Record<string, unknown>
     const now = new Date().toISOString()
 
@@ -47,7 +59,7 @@ export function useSuggestions() {
           createdAt: now
         }
         await store.addPerson(person)
-        break
+        return { entityType: 'person', entityId: person.id, scope: person.id, action: 'created' }
       }
       case 'meeting': {
         const meeting: Meeting = {
@@ -60,7 +72,12 @@ export function useSuggestions() {
           sourceDumpId: suggestion.sourceDumpId
         }
         await store.addMeeting(meeting)
-        break
+        return {
+          entityType: 'meeting',
+          entityId: meeting.id,
+          scope: meeting.personIds[0] ?? 'me',
+          action: 'created'
+        }
       }
       case 'calendar': {
         const entry: CalendarEntry = {
@@ -73,7 +90,7 @@ export function useSuggestions() {
           sourceDumpId: suggestion.sourceDumpId
         }
         await store.addCalendarEntry(entry)
-        break
+        return { entityType: 'calendar', entityId: entry.id, scope: entry.scope, action: 'created' }
       }
       case 'todo': {
         const todo: Todo = {
@@ -87,15 +104,18 @@ export function useSuggestions() {
           sourceDumpId: suggestion.sourceDumpId
         }
         await store.addTodo(todo)
-        break
+        return { entityType: 'todo', entityId: todo.id, scope: todo.scope, action: 'created' }
       }
       case 'summary_update': {
         const id = String(payload.id)
         const patch: Partial<Person> = {}
         if (typeof payload.summary === 'string') patch.summary = payload.summary
         if (typeof payload.lastInteractionAt === 'string') patch.lastInteractionAt = payload.lastInteractionAt
-        if (Object.keys(patch).length) await store.patchPerson(id, patch)
-        break
+        if (Object.keys(patch).length) {
+          await store.patchPerson(id, patch)
+          return { entityType: 'summary', entityId: id, scope: id, action: 'updated' }
+        }
+        return null
       }
       case 'note': {
         const id = String(payload.personId)
@@ -111,8 +131,9 @@ export function useSuggestions() {
             createdAt: now
           }
           await store.patchPerson(id, { notes: [...person.notes, note] })
+          return { entityType: 'note', entityId: note.id, scope: id, action: 'created' }
         }
-        break
+        return null
       }
       case 'attribute': {
         const id = String(payload.personId)
@@ -125,8 +146,9 @@ export function useSuggestions() {
             date: payload.date as string | undefined
           }
           await store.patchPerson(id, { attributes: [...person.attributes, attribute] })
+          return { entityType: 'attribute', entityId: attribute.id, scope: id, action: 'created' }
         }
-        break
+        return null
       }
       case 'link': {
         const id = String(payload.personId)
@@ -139,15 +161,34 @@ export function useSuggestions() {
             label: payload.label as string | undefined
           }
           await store.patchPerson(id, { links: [...person.links, link] })
+          return { entityType: 'link', entityId: link.id, scope: id, action: 'created' }
         }
-        break
+        return null
       }
     }
+
+    return null
   }
 
   async function acceptSuggestion(suggestion: Suggestion) {
-    await applyPayload(suggestion)
+    const applied = await applyPayload(suggestion)
     await store.patchSuggestion(suggestion.id, { status: 'accepted' })
+
+    if (applied) {
+      const entry: ChangeLogEntry = {
+        id: createId('change'),
+        scope: applied.scope,
+        entityType: applied.entityType,
+        entityId: applied.entityId,
+        action: applied.action,
+        title: suggestion.title,
+        reason: suggestion.rationale,
+        sourceDumpId: suggestion.sourceDumpId,
+        sourceSuggestionId: suggestion.id,
+        createdAt: new Date().toISOString()
+      }
+      await store.addChangeLogEntry(entry)
+    }
   }
 
   async function rejectSuggestion(suggestion: Suggestion) {

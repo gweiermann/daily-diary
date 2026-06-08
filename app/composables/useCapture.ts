@@ -28,6 +28,8 @@ export function useCapture() {
     isOpen.value = false
   }
 
+  // Pushes a message to the live thread and persists it (linked to its dump,
+  // so the transcription page can later show the full conversation).
   function pushMessage(message: Omit<ChatMessage, 'id' | 'createdAt'>): ChatMessage {
     const full: ChatMessage = {
       id: createId('msg'),
@@ -35,6 +37,7 @@ export function useCapture() {
       ...message
     }
     messages.value.push(full)
+    if (full.dumpId) void store.addChatMessage({ ...full })
     return full
   }
 
@@ -43,10 +46,11 @@ export function useCapture() {
     const clean = text.trim()
     if (!clean) return
 
-    pushMessage({ role: 'user', content: clean, suggestionIds: [] })
     isProcessing.value = true
 
     const dump = await createDump(clean)
+
+    pushMessage({ role: 'user', content: clean, suggestionIds: [], dumpId: dump.id })
 
     const result = processDump(
       clean,
@@ -67,7 +71,8 @@ export function useCapture() {
     pushMessage({
       role: 'assistant',
       content: replyText,
-      suggestionIds: persisted.map(s => s.id)
+      suggestionIds: persisted.map(s => s.id),
+      dumpId: dump.id
     })
 
     await markProcessed(dump.id)

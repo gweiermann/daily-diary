@@ -29,5 +29,6 @@ useSeoMeta({
     <MobileNav class="lg:hidden" />
 
     <CaptureDrawer />
+    <ChangeDetailDrawer />
   </UApp>
 </template>

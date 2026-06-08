@@ -4,6 +4,8 @@
 
 import type {
   CalendarEntry,
+  ChangeLogEntry,
+  ChatMessage,
   Dump,
   Meeting,
   Person,
@@ -284,6 +286,146 @@ function suggestions(): Suggestion[] {
   ]
 }
 
+// Backfilled provenance for the seed data so existing entries are traceable
+// to a transcription on first load (mirrors what acceptSuggestion writes).
+function changeLog(): ChangeLogEntry[] {
+  return [
+    // --- From DUMP_1: Brunch mit Lena ---
+    {
+      id: 'change_seed_meeting_lena',
+      scope: PERSON_LENA,
+      entityType: 'meeting',
+      entityId: 'meeting_1',
+      action: 'created',
+      title: 'Begegnung: Brunch mit Lena',
+      reason: 'Du hast von einem schönen Brunch im Café Nord erzählt.',
+      sourceDumpId: DUMP_1,
+      createdAt: isoTimestampDaysAgo(3)
+    },
+    {
+      id: 'change_seed_summary_lena',
+      scope: PERSON_LENA,
+      entityType: 'summary',
+      entityId: PERSON_LENA,
+      action: 'updated',
+      title: 'Zusammenfassung aktualisiert',
+      reason: 'Lena ist wegen ihres Großprojekts gestresst, war aber gut gelaunt.',
+      sourceDumpId: DUMP_1,
+      createdAt: isoTimestampDaysAgo(3)
+    },
+    {
+      id: 'change_seed_note_lena_gift',
+      scope: PERSON_LENA,
+      entityType: 'note',
+      entityId: 'note_lena_gift',
+      action: 'created',
+      title: 'Geschenkidee festgehalten',
+      reason: 'Ihr Geburtstag steht bald an – du wolltest ihr die Keramik-Tasse schenken.',
+      sourceDumpId: DUMP_1,
+      createdAt: isoTimestampDaysAgo(3)
+    },
+    {
+      id: 'change_seed_todo_gift_lena',
+      scope: PERSON_LENA,
+      entityType: 'todo',
+      entityId: 'todo_gift_lena',
+      action: 'created',
+      title: 'Aufgabe: Geschenk für Lena besorgen',
+      reason: 'Damit du das Geschenk rechtzeitig vor ihrem Geburtstag hast.',
+      sourceDumpId: DUMP_1,
+      createdAt: isoTimestampDaysAgo(3)
+    },
+    // --- From DUMP_2: Mittagessen mit Max ---
+    {
+      id: 'change_seed_meeting_max',
+      scope: PERSON_MAX,
+      entityType: 'meeting',
+      entityId: 'meeting_2',
+      action: 'created',
+      title: 'Begegnung: Mittagessen mit Max',
+      reason: 'Du hast von einem kurzen Mittagessen mit Max berichtet.',
+      sourceDumpId: DUMP_2,
+      createdAt: isoTimestampDaysAgo(4)
+    },
+    {
+      id: 'change_seed_note_max_loop',
+      scope: PERSON_MAX,
+      entityType: 'note',
+      entityId: 'note_max_loop',
+      action: 'created',
+      title: 'Offener Punkt festgehalten',
+      reason: 'Max hat das Essen ausgelegt – du schuldest ihm noch das Geld.',
+      sourceDumpId: DUMP_2,
+      createdAt: isoTimestampDaysAgo(4)
+    },
+    {
+      id: 'change_seed_todo_repay_max',
+      scope: PERSON_MAX,
+      entityType: 'todo',
+      entityId: 'todo_repay_max',
+      action: 'created',
+      title: 'Aufgabe: Geld an Max zurückzahlen',
+      reason: 'Du wolltest den offenen Betrag fürs Mittagessen ausgleichen.',
+      sourceDumpId: DUMP_2,
+      createdAt: isoTimestampDaysAgo(4)
+    },
+    {
+      id: 'change_seed_cal_max_salary',
+      scope: PERSON_MAX,
+      entityType: 'calendar',
+      entityId: 'cal_max_salary',
+      action: 'created',
+      title: 'Kalendereintrag: Gehaltsverhandlung von Max',
+      reason: 'Max erzählte, dass er bald sein Gehalt neu verhandelt.',
+      sourceDumpId: DUMP_2,
+      createdAt: isoTimestampDaysAgo(4)
+    }
+  ]
+}
+
+// Persisted agent conversations per dump, so the transcription page can show
+// the full chat that produced the changes.
+function messages(): ChatMessage[] {
+  return [
+    {
+      id: 'msg_seed_1_user',
+      role: 'user',
+      content:
+        'Hatte heute einen schönen Brunch mit Lena im Café Nord. Sie hat viel über ihr Großprojekt erzählt, ist ziemlich gestresst aber gut drauf. Ihr Geburtstag ist auch bald.',
+      suggestionIds: [],
+      dumpId: DUMP_1,
+      createdAt: isoTimestampDaysAgo(3)
+    },
+    {
+      id: 'msg_seed_1_assistant',
+      role: 'assistant',
+      content:
+        'Ich habe eine Begegnung mit Lena notiert und ihre Zusammenfassung aktualisiert. Den nahenden Geburtstag merke ich vor und habe eine Geschenkidee festgehalten. Schau dir meine Vorschläge an und übernimm, was passt.',
+      suggestionIds: [],
+      dumpId: DUMP_1,
+      createdAt: isoTimestampDaysAgo(3)
+    },
+    {
+      id: 'msg_seed_2_user',
+      role: 'user',
+      content:
+        'Kurzes Mittagessen mit Max. Er hat bezahlt, ich schulde ihm noch fürs Essen. Außerdem hat er erzählt, dass er bald sein Gehalt neu verhandelt.',
+      suggestionIds: [],
+      dumpId: DUMP_2,
+      createdAt: isoTimestampDaysAgo(4)
+    },
+    {
+      id: 'msg_seed_2_assistant',
+      role: 'assistant',
+      content:
+        'Ich habe die Begegnung mit Max notiert, einen offenen Punkt fürs Zurückzahlen vermerkt und seine Gehaltsverhandlung vorgemerkt. Soll ich dich am Tag davor daran erinnern?',
+      suggestionIds: [],
+      dumpId: DUMP_2,
+      createdAt: isoTimestampDaysAgo(4)
+    }
+  ]
+}
+
 export function createSeedSnapshot(): DiarySnapshot {
   return {
     people: people(),
@@ -291,7 +433,9 @@ export function createSeedSnapshot(): DiarySnapshot {
     calendar: calendar(),
     todos: todos(),
     dumps: dumps(),
-    suggestions: suggestions()
+    suggestions: suggestions(),
+    changeLog: changeLog(),
+    messages: messages()
   }
 }
 

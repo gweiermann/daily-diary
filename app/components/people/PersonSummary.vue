@@ -5,10 +5,12 @@ import {
   closenessLabels,
   personLinkTypeLabels,
   personNoteCategoryLabels,
-  relationshipTypeLabels
+  relationshipTypeLabels,
+  ui
 } from '~/constants/labels'
 import { initials } from '~/utils/text'
 import { daysBetween, daysUntilNextBirthday, formatDate, formatRelativeDay } from '~/utils/date'
+import { useChangeLog } from '~/composables/useChangeLog'
 
 const props = defineProps<{
   person: Person
@@ -19,6 +21,16 @@ const props = defineProps<{
 const emit = defineEmits<{
   update: [patch: Partial<Person>]
 }>()
+
+const { forEntity, openForEntity } = useChangeLog()
+
+function noteTraceable(id: string): boolean {
+  return Boolean(forEntity('note', id))
+}
+
+function attrTraceable(id: string): boolean {
+  return Boolean(forEntity('attribute', id))
+}
 
 const reconnectDays = computed(() => {
   if (!props.person.lastInteractionAt) return null
@@ -177,8 +189,11 @@ function setInterval(value: number) {
         v-for="attr in person.attributes"
         :key="attr.id"
         :label="`${attr.label}: ${attr.value}${attr.date ? ' (' + formatDate(attr.date) + ')' : ''}`"
+        :icon="attrTraceable(attr.id) ? 'i-lucide-history' : undefined"
+        :class="attrTraceable(attr.id) ? 'cursor-pointer transition hover:bg-elevated' : ''"
         color="neutral"
         variant="subtle"
+        @click="attrTraceable(attr.id) && openForEntity('attribute', attr.id)"
       />
     </div>
 
@@ -220,7 +235,13 @@ function setInterval(value: number) {
         v-for="note in activeNotes"
         :key="note.id"
         class="flex items-start gap-2 rounded-lg border border-default p-2.5 text-sm transition"
-        :class="isNoteSurfaced(note.category) ? '' : 'opacity-50'"
+        :class="[
+          isNoteSurfaced(note.category) ? '' : 'opacity-50',
+          noteTraceable(note.id) ? 'cursor-pointer hover:bg-elevated' : ''
+        ]"
+        :role="noteTraceable(note.id) ? 'button' : undefined"
+        :title="noteTraceable(note.id) ? ui.trace.sourceHint : undefined"
+        @click="noteTraceable(note.id) && openForEntity('note', note.id)"
       >
         <UIcon
           :name="note.category === 'gift_idea' ? 'i-lucide-gift' : 'i-lucide-sticky-note'"
@@ -235,6 +256,11 @@ function setInterval(value: number) {
             <template v-if="note.category === 'gift_idea' && !isNoteSurfaced(note.category)"> · ruht bis zum Geburtstag</template>
           </span>
         </div>
+        <UIcon
+          v-if="noteTraceable(note.id)"
+          name="i-lucide-history"
+          class="mt-0.5 size-4 shrink-0 text-muted"
+        />
       </div>
     </div>
   </UCard>
